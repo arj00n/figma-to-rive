@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Turn Figma `get_motion_context` (recursive) results into normalized keyframe tracks.
 
-  parse_motion.py red=work/motion_red.json navy=work/motion_navy.json -o work/motion.json
+  parse_motion.py light=work/motion_light.json dark=work/motion_dark.json -o work/motion.json
 
 Each label is the frame (variant) the file came from; it is stored per node so later steps
 know which frame's coordinates a node lives in. Output, per Figma node id:

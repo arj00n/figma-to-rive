@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Upload master.svg, create the artboard and instantiate the SVG as editable Rive shapes.
 
-  import_svg.py --work work/ --artboard "Xmas HM" --expect-file "Xmas-26" [--keep-background]
+  import_svg.py --work work/ --artboard "Promo Banner" --expect-file "Promo" [--keep-background]
 
 Rive MCP calls act on whichever editor tab is active, so --expect-file aborts if the
 user's active file isn't the one agreed on. Writes work/rive.json (ids) and

@@ -1,22 +1,20 @@
 {
-  "_comment": "Xmas 'Switch sweater' HM (HM ~ Visual 10335:6677). Labels must match parse_motion.py labels and palette tree labels.",
-  "base": "red",
+  "_comment": "Example: a promo banner with three themes (light, dark, festive) that share one rig. Replace every node id with ids from your file. Labels must match the parse_motion.py labels and the palette tree labels.",
+  "base": "light",
   "frames": {
-    "red": "10335:6678",
-    "navy": "10335:6855",
-    "green": "10335:7044",
-    "pink": "10335:7229"
+    "light": "101:200",
+    "dark": "101:400",
+    "festive": "101:600"
   },
   "variant_slots": [
     {
-      "_comment": "Different art per variant. Default variant's nodes mark the position in the base tree; others are pulled from their own frames. Non-default groups start at opacity 0.",
-      "group": "Motif",
-      "default": "Red",
+      "_comment": "Different art per variant (here, a different illustration per theme). The default variant's nodes mark the position in the base tree; the others are pulled from their own frames. Non-default groups start at opacity 0.",
+      "group": "Illustration",
+      "default": "Light",
       "variants": {
-        "Red":   {"frame": "red",   "nodes": ["10335:6685", "10335:6690"]},
-        "Navy":  {"frame": "navy",  "nodes": ["10335:6862", "10335:6873"]},
-        "Green": {"frame": "green", "nodes": ["10335:7051", "10335:7060"]},
-        "Pink":  {"frame": "pink",  "nodes": ["10335:7236", "10335:7262"]}
+        "Light":   {"frame": "light",   "nodes": ["101:210", "101:215"]},
+        "Dark":    {"frame": "dark",    "nodes": ["101:410", "101:415"]},
+        "Festive": {"frame": "festive", "nodes": ["101:610", "101:615"]}
       }
     }
   ],
@@ -24,8 +22,8 @@
     {
       "_comment": "Extra group (pivot = centre of pivot_of) for an interaction transform that must not fight the loop's keys on the same layers. 'around' must be consecutive siblings.",
       "name": "CTA_press",
-      "around": ["10335:6746", "10335:6759"],
-      "pivot_of": "10335:6746"
+      "around": ["101:250", "101:260"],
+      "pivot_of": "101:250"
     }
   ]
 }

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Size image slots for Rive and pick the smaller of WebP vs quantized PNG per image.
 
-  optimize_images.py --work work/ --src Stitch_texture_sweater=raw/tex.png --src Base_shadow_baked=raw/shadow.png \
+  optimize_images.py --work work/ --src Card_texture=raw/tex.png --src Button_shadow=raw/shadow.png \
       [--density 2] [--webp-q 85] [--alpha-q 100]
 
 Same rule as Swish's lottie fixes (lottie-check fixes/webp_images.py): for every image,

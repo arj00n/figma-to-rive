@@ -7,7 +7,7 @@ smaller ones only exist in the session transcript. This finds the most recent to
 whose text starts with PREFIX (after following a persisted-output pointer) and writes it out.
 
   grab_result.py --prefix '{"tree":' --out work/tree.json
-  grab_result.py --file /path/to/tool-results/toolu_x.txt --out work/motion_red.json
+  grab_result.py --file /path/to/tool-results/toolu_x.txt --out work/motion_light.json
 """
 import argparse, glob, json, os, re
 

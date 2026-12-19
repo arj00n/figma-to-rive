@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Create one 1-frame timeline per variant (theme) that keys its colours and shows its motif group.
+"""Create one 1-frame timeline per variant (theme) that keys its colours and shows its variant group.
 
   apply_variants.py --work work/ --config work/config.json --palette work/palette.json \
-      --variants Red=red Navy=navy Green=green Pink=pink [--prefix Theme_] [--dry-run]
+      --variants Light=light Dark=dark Festive=festive [--prefix Theme_] [--dry-run]
 
 VARIANT=LABEL pairs the Rive-facing name with the frame label used in palette/config.
 A state machine layer then switches between these timelines (wire_switcher.py); a state

@@ -43,19 +43,37 @@ Each of these cost real time once. Symptom → cause → fix.
   loop 59 (0 oneShot, 1 loop, 2 pingPong). Scale/opacity are set in % (100 = 1).
 
 ## Verification / export
-- **`export_file` left out artboards created through the MCP** (it kept exporting only the
-  pre-existing artboard, though it did reflect live edits to it). Don't use it to test new work;
-  verify in play mode and let the user export from the desktop app.
-- **Web editor play mode needs rive.app sign-in** in the Browser pane. If the user can't sign in,
-  ask them to check in the desktop app (Play, then interact) with a concrete checklist.
+- **`export_file` leaves out artboards created through the MCP** in the same session (seen
+  again Dec 2026: the export had only the older artboard). Its bytes are fine for the artboards
+  it does include. The runtime preview logs which artboards a `.riv` contains; if yours is
+  missing, ask the user to export from the desktop app (Export → For runtime).
+- **`export_file` can't write to your folders** (the editor is sandboxed). `rive_mcp.py export`
+  asks for the bytes inline and writes them itself.
+- **Web editor play mode needs rive.app sign-in** in the browser. The runtime preview
+  (`preview.py`) needs none; use it instead, or ask the user to check in the desktop app (Play,
+  then interact) with a concrete checklist.
+- **Runtime preview canvas is blank** while the Browser pane is hidden: animation frames pause.
+  Show the pane, or call `__rive.drawFrame()` before screenshots.
 - `simulateStateMachine` drives view-model properties directly; it proves transitions, not that
   a listener fires — that needs play mode.
 - Number → text bindings print `12.0` unless the convertToString converter has `flags=1`
   (round) or a removeZeros step follows.
+
+## Data binding
+- **Text doesn't update:** strings bind to the text **run**, not the Text object.
+- **Bar corners squash:** you bound scaleX. Bind the rectangle's width (key 20) with originX 0.
+- **Bar grows from the middle:** the origin is centred. Set originX (123) to 0 and move the
+  rectangle to the track's left edge.
+- **Value jumps instead of animating:** add an `interpolator` to the converter chain. Use the
+  same duration on every element that shows that value, so they move together.
+- **A converter made by mistake can't be deleted from the MCP.** `listConverters` first and
+  reuse; tell the user about strays so they can remove them in the data panel.
+- **`simulateStateMachine` passes but taps do nothing:** simulation sets properties directly;
+  check that the listener has a target and the hit area is on top, in the runtime preview.
 - Feathered glows render only with the Rive Renderer (webgl2); Canvas2D draws hard edges.
 
 ## File weight
-- Full guide: `references/file-size.md`. Don't assume WebP is smaller: the Xmas stitch textures
-  were 120 KB as WebP and 14 KB as quantised PNG at 2× — let `optimize_images.py` decide.
-- Pixel art is vertex-heavy (14k vertices ≈ 100–150 KB in the Xmas HM).
+- Full guide: `references/file-size.md`. Don't assume WebP is smaller: a set of knitted
+  textures was 120 KB as WebP and 14 KB as quantised PNG at 2×. Let `optimize_images.py` decide.
+- Pixel art is vertex-heavy (one banner: 14k vertices, about 100–150 KB).
 - Unused assets and old artboards stay in the file until deleted — clean them before export.

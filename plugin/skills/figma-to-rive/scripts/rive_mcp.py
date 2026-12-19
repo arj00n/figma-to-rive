@@ -8,6 +8,7 @@ Library:  from rive_mcp import Rive; r = Rive(); r.call('session_info', {})
 CLI:      rive_mcp.py call <tool> '<json args>'
           rive_mcp.py upload <file> [name]          # data-URI upload (editor is sandboxed)
           rive_mcp.py dump <artboardId> <out.json>  # every object on an artboard
+          rive_mcp.py export <dir>                  # .riv of the active file -> dir (for preview.py)
 """
 import base64, json, mimetypes, os, sys, urllib.request
 
@@ -100,6 +101,22 @@ class Rive:
                 errs.append(res)
         return errs
 
+    def export_riv(self, dest_dir):
+        """Export the active file as .riv into dest_dir. The editor is sandboxed and usually can't
+        write there itself, so ask for the bytes inline and write them here. Never prints them."""
+        dest_dir = os.path.abspath(dest_dir)
+        res = self.call("export_file", {"format": "riv", "destination": dest_dir, "inline_base64": True})
+        if isinstance(res, dict) and res.get("data"):
+            out = os.path.join(dest_dir, res.get("filename") or "export.riv")
+            if os.path.exists(out):
+                os.remove(out)
+            with open(out, "wb") as f:
+                f.write(base64.b64decode(res["data"]))
+            return out
+        if isinstance(res, dict) and res.get("path"):
+            return res["path"]
+        raise RuntimeError(f"export failed: {str(res)[:500]}")
+
 
 def guard(r, riv):
     """Abort if the user's active Rive tab isn't the file this work folder was imported into."""
@@ -132,5 +149,7 @@ if __name__ == "__main__":
         objs = r.objects(sys.argv[2])
         json.dump(objs, open(sys.argv[3], "w"))
         print(len(objs), "objects ->", sys.argv[3])
+    elif cmd == "export":
+        print(r.export_riv(sys.argv[2] if len(sys.argv) > 2 else "."))
     else:
         print(__doc__)

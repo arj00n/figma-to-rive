@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Wire tap-to-cycle variants (+ optional 3D push-down press) into the default state machine.
 
-  wire_switcher.py --work work/ --variants Red Navy Green Pink --trigger switchSweater \
-      --vm XmasHM --sm-name "Xmas HM" --hit-in CTA_press --hit-size 150x40 \
+  wire_switcher.py --work work/ --variants Light Dark Festive --trigger switchTheme \
+      --vm PromoBanner --sm-name "Promo Banner" --hit-in CTA_press --hit-size 150x40 \
       [--press-nodes Face CTA_shimmer --press-depth 2.25 --press-fade Button_shadow=55] [--crossfade-ms 0]
 
 Creates/reuses a view model with a trigger (fired by the tap, also callable from the app)

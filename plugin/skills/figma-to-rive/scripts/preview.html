@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rive preview</title>
+<style>
+  :root{--bg:#111214;--panel:#1a1b1f;--line:#2a2c31;--text:#e8e8ea;--dim:#9a9ca3;--accent:#7cc4ff}
+  *{box-sizing:border-box}
+  [hidden]{display:none!important}
+  body{margin:0;background:var(--bg);color:var(--text);font:13px/1.4 -apple-system,system-ui,sans-serif;display:grid;grid-template-columns:1fr 300px;height:100vh}
+  main{overflow:auto;display:flex;flex-direction:column;gap:16px;padding:24px}
+  main>*{margin:auto}
+  .stage{display:flex;gap:16px;align-items:flex-start}
+  .frame{position:relative;background:repeating-conic-gradient(#1c1d21 0 25%,#232429 0 50%) 0 0/16px 16px;outline:1px solid var(--line)}
+  .frame canvas,.frame img{display:block;width:100%;height:100%}
+  .frame img.ref{position:absolute;inset:0;pointer-events:none}
+  .label{color:var(--dim);font-size:11px;margin-top:6px;text-align:center}
+  aside{background:var(--panel);border-left:1px solid var(--line);overflow:auto;padding:16px}
+  h2{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--dim);margin:18px 0 8px;font-weight:600}
+  h2:first-child{margin-top:0}
+  .row{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;padding:5px 0;border-bottom:1px solid var(--line)}
+  .row .n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .row .t{color:var(--dim);font-size:11px}
+  .ctl{grid-column:1/-1;display:flex;gap:6px;align-items:center}
+  input,select,button{font:inherit;color:var(--text);background:#24262b;border:1px solid var(--line);border-radius:6px;padding:4px 6px}
+  input[type=range]{flex:1;padding:0}
+  input[type=number]{width:80px}
+  input[type=text]{flex:1}
+  button{cursor:pointer}
+  button:hover{border-color:var(--accent)}
+  select{width:100%}
+  .seg{display:flex;gap:4px}.seg button{flex:1}.seg button.on{border-color:var(--accent);color:var(--accent)}
+  #drop{color:var(--dim);border:1px dashed var(--line);border-radius:10px;padding:40px 56px}
+  #log{font:11px/1.5 ui-monospace,monospace;color:var(--dim);white-space:pre-wrap;max-height:160px;overflow:auto}
+</style>
+</head>
+<body>
+<main id="main">
+  <div id="drop">Drop a .riv here, or open with ?riv=file.riv&amp;ref=figma.png</div>
+  <div class="stage" id="stage" hidden>
+    <div><div class="frame" id="riveFrame"><canvas id="cv"></canvas></div><div class="label">Rive runtime</div></div>
+    <div id="refCol" hidden><div class="frame" id="refFrame"></div><div class="label">Figma reference</div></div>
+  </div>
+</main>
+<aside>
+  <h2>File</h2>
+  <select id="ab" aria-label="Artboard"></select>
+  <div style="height:6px"></div>
+  <select id="sm" aria-label="State machine"></select>
+  <h2>Zoom</h2>
+  <div class="seg" id="zoom"><button data-z="fit" class="on">Fit</button><button data-z="1">1×</button><button data-z="2">2×</button></div>
+  <div id="refCtl" hidden>
+    <h2>Compare</h2>
+    <div class="seg" id="mode"><button data-m="side" class="on">Side</button><button data-m="overlay">Overlay</button><button data-m="diff">Diff</button></div>
+    <div class="ctl" style="margin-top:8px"><span class="t">Opacity</span><input type="range" id="op" min="0" max="1" step="0.05" value="0.5"></div>
+  </div>
+  <h2>View model</h2>
+  <div id="vm"><div class="t">No view model bound</div></div>
+  <h2>Log</h2>
+  <div id="log"></div>
+</aside>
+<script src="https://unpkg.com/@rive-app/webgl2@2.61.0"></script>
+<script>
+const $ = id => document.getElementById(id);
+const q = new URLSearchParams(location.search);
+const log = m => { $('log').textContent = m + '\n' + $('log').textContent; };
+let buf = null, r = null, zoom = 'fit', dims = null;
+
+function start(src) {
+  buf = src;
+  $('drop').hidden = true; $('stage').hidden = false;
+  const probe = new rive.Rive({ ...srcOpt(), canvas: document.createElement('canvas'), autoplay: false,
+    onLoad() {
+      const abs = probe.contents.artboards;
+      $('ab').innerHTML = abs.map(a => `<option>${a.name}</option>`).join('');
+      const want = q.get('artboard');
+      if (want && abs.some(a => a.name === want)) $('ab').value = want;
+      else if (want) log(`artboard "${want}" is not in this .riv (has: ${abs.map(a => a.name).join(', ')}). Export from the Rive desktop app, not the MCP.`);
+      window.__contents = probe.contents;
+      fillSM(); probe.cleanup(); load();
+    }, onLoadError(e) { log('load error: ' + e); } });
+}
+function srcOpt() { return typeof buf === 'string' ? { src: buf } : { buffer: buf }; }
+function fillSM() {
+  const a = window.__contents.artboards.find(x => x.name === $('ab').value);
+  $('sm').innerHTML = a.stateMachines.map(s => `<option>${s.name}</option>`).join('') || '<option value="">(no state machine)</option>';
+  if (q.get('sm') && a.stateMachines.some(x => x.name === q.get('sm'))) $('sm').value = q.get('sm');
+}
+function load() {
+  if (r) r.cleanup();
+  const cv = $('cv');
+  r = new rive.Rive({ ...srcOpt(), canvas: cv, artboard: $('ab').value,
+    stateMachines: $('sm').value || undefined, autoplay: true, autoBind: true,
+    layout: new rive.Layout({ fit: rive.Fit.Contain }),
+    onLoad() {
+      const b = r.bounds; dims = { w: b.maxX - b.minX, h: b.maxY - b.minY };
+      size(); buildVM();
+      log(`loaded ${$('ab').value} ${dims.w}×${dims.h} · ${$('sm').value || 'no SM'}`);
+    },
+    onStateChange(e) { const d = (e.data || []).filter(Boolean); if (d.length) log('state: ' + d.join(', ')); } });
+  window.__rive = r;
+}
+function size() {
+  if (!dims) return;
+  const m = $('main'), sideBySide = !$('refCol').hidden ? 2 : 1;
+  const z = zoom === 'fit' ? Math.min((m.clientWidth - 48 - 16 * (sideBySide - 1)) / (dims.w * sideBySide), (m.clientHeight - 72) / dims.h) : zoom;
+  const w = dims.w * z, h = dims.h * z;
+  for (const f of [$('riveFrame'), $('refFrame')]) { f.style.width = w + 'px'; f.style.height = h + 'px'; }
+  const cv = $('cv'), dpr = devicePixelRatio || 1;
+  cv.style.width = w + 'px'; cv.style.height = h + 'px';
+  if (r) { r.resizeDrawingSurfaceToCanvas(); r.drawFrame(); }
+}
+function hex(argb) { return '#' + (argb & 0xffffff).toString(16).padStart(6, '0'); }
+function buildVM() {
+  const box = $('vm'), vmi = r.viewModelInstance;
+  box.innerHTML = '';
+  if (!vmi) { box.innerHTML = '<div class="t">No view model bound to this artboard</div>'; return; }
+  const walk = (inst, prefix) => {
+    for (const p of inst.properties) {
+      const path = prefix + p.name, t = p.type;
+      if (t === 'viewModel') { const child = inst.viewModel(p.name); if (child) walk(child, path + '/'); continue; }
+      const row = document.createElement('div'); row.className = 'row';
+      row.innerHTML = `<span class="n" title="${path}">${path}</span><span class="t">${t}</span><div class="ctl"></div>`;
+      const ctl = row.querySelector('.ctl'); let prop, sync = () => {};
+      if (t === 'number' || t === 'integer') {
+        prop = vmi.number(path);
+        const v = prop.value, span = Math.max(100, Math.abs(v) * 2);
+        ctl.innerHTML = `<input type="range" min="${Math.min(0, v)}" max="${span}" step="any"><input type="number" step="any">`;
+        const [rg, nb] = ctl.querySelectorAll('input');
+        sync = () => { rg.value = prop.value; nb.value = +prop.value.toFixed(3); };
+        rg.oninput = () => { prop.value = +rg.value; sync(); };
+        nb.onchange = () => { const x = +nb.value; if (x > +rg.max) rg.max = x * 2; if (x < +rg.min) rg.min = x; prop.value = x; sync(); };
+      } else if (t === 'string') {
+        prop = vmi.string(path); ctl.innerHTML = '<input type="text">';
+        const i = ctl.querySelector('input'); sync = () => { if (document.activeElement !== i) i.value = prop.value; };
+        i.oninput = () => { prop.value = i.value; };
+      } else if (t === 'boolean') {
+        prop = vmi.boolean(path); ctl.innerHTML = '<input type="checkbox">';
+        const i = ctl.querySelector('input'); sync = () => { i.checked = prop.value; };
+        i.onchange = () => { prop.value = i.checked; };
+      } else if (t === 'trigger') {
+        prop = vmi.trigger(path); ctl.innerHTML = '<button type="button">Fire</button>';
+        ctl.querySelector('button').onclick = () => { prop.trigger(); log('fired ' + path); };
+      } else if (t === 'color') {
+        prop = vmi.color(path); ctl.innerHTML = '<input type="color">';
+        const i = ctl.querySelector('input'); sync = () => { i.value = hex(prop.value); };
+        i.oninput = () => { const n = parseInt(i.value.slice(1), 16); prop.rgb(n >> 16, (n >> 8) & 255, n & 255); };
+      } else if (t === 'enumType') {
+        prop = vmi.enum(path);
+        ctl.innerHTML = `<select>${prop.values.map(v => `<option>${v}</option>`).join('')}</select>`;
+        const s = ctl.querySelector('select'); sync = () => { s.value = prop.value; };
+        s.onchange = () => { prop.value = s.value; };
+      } else { ctl.innerHTML = '<span class="t">set from code</span>'; }
+      if (prop && prop.on) prop.on(() => { sync(); if (t === 'trigger') log('trigger ' + path); });
+      sync(); box.appendChild(row);
+    }
+  };
+  walk(vmi, '');
+}
+function refMode(m) {
+  document.querySelectorAll('#mode button').forEach(b => b.classList.toggle('on', b.dataset.m === m));
+  const ov = $('overlay');
+  $('refCol').hidden = m !== 'side'; ov.hidden = m === 'side';
+  ov.style.mixBlendMode = m === 'diff' ? 'difference' : 'normal';
+  ov.style.opacity = m === 'diff' ? 1 : $('op').value;
+  size();
+}
+$('ab').onchange = () => { fillSM(); load(); };
+$('sm').onchange = load;
+$('zoom').onclick = e => { const z = e.target.dataset.z; if (!z) return; zoom = z === 'fit' ? z : +z;
+  document.querySelectorAll('#zoom button').forEach(b => b.classList.toggle('on', b === e.target)); size(); };
+$('mode').onclick = e => e.target.dataset.m && refMode(e.target.dataset.m);
+$('op').oninput = () => { if ($('overlay').style.mixBlendMode !== 'difference') $('overlay').style.opacity = $('op').value; };
+addEventListener('resize', size);
+document.body.ondragover = e => e.preventDefault();
+document.body.ondrop = async e => { e.preventDefault();
+  for (const f of e.dataTransfer.files) {
+    if (f.name.endsWith('.riv')) start(new Uint8Array(await f.arrayBuffer()));
+    else if (f.type.startsWith('image/')) setRef(URL.createObjectURL(f));
+  } };
+function setRef(url) {
+  for (const [id, parent, cls] of [['refImg', 'refFrame', ''], ['overlay', 'riveFrame', 'ref']]) {
+    let im = $(id); if (!im) { im = new Image(); im.id = id; im.alt = ''; im.className = cls; $(parent).appendChild(im); }
+    im.src = url;
+  } $('refCtl').hidden = false; refMode('side'); }
+if (q.get('ref')) setRef(q.get('ref'));
+if (q.get('riv')) start(q.get('riv'));
+</script>
+</body>
+</html>

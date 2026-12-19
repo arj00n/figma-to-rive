@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Place Figma image fills (textures, baked shadows) recorded as slots by build_master_svg.py.
 
-  add_images.py --work work/ --image Stitch_texture_sweater=img/tex.webp --image Base_shadow_baked=asset:4-17 [--density 2]
+  add_images.py --work work/ --image Card_texture=img/tex.webp --image Button_shadow=asset:4-17 [--density 2]
 
 Image files should be pre-sized to box * density px (WebP keeps .riv small). The image is
 parented where Figma had it, centred on the Figma box, scaled 100/density %, given the

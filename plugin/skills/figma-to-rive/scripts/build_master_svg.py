@@ -11,8 +11,8 @@ Inputs in --work (see references/figma-extract.md for how each is produced):
 config.json:
   {"base": "<frameLabel>",
    "frames": {"<label>": "<frameNodeId>", ...},
-   "variant_slots": [{"group": "Motif", "default": "Red",
-       "variants": {"Red": {"frame": "red", "nodes": ["id", ...]}, "Navy": {...}}}],
+   "variant_slots": [{"group": "Illustration", "default": "Light",
+       "variants": {"Light": {"frame": "light", "nodes": ["id", ...]}, "Dark": {...}}}],
    "wrappers": [{"name": "CTA_press", "around": ["idA", "idB"], "pivot_of": "idA"}]}
 
 What it guarantees:
@@ -22,7 +22,7 @@ What it guarantees:
     export puts (0,0)); leaves exported from vectorPaths use the node box;
   * Figma masks become <clipPath> (Rive imports these as ClippingShapes);
   * image fills are left out and recorded as "slots" for add_images.py;
-  * variant nodes (other frames' motifs) are injected as sibling groups at the position of
+  * variant nodes (other frames' variant-only art) are injected as sibling groups at the position of
     the first replaced base node, non-default variants at opacity 0.
 Outputs: master.svg, svgmap.json (rigs, abs pivots, element names per Figma id, slots).
 """
@@ -286,11 +286,11 @@ def link_slots(svg):
 base_id = cfg["frames"][BASE]
 root = node_by_id[base_id]
 fr = FR[BASE]
-used.add("HM")
-body = emit_children(root["c"], (0, 0), fr, "HM", "HM")
+used.add("Root")
+body = emit_children(root["c"], (0, 0), fr, "Root", "Root")
 W_, H_ = boxes[base_id][2], boxes[base_id][3]
 svg = (f'<svg xmlns="http://www.w3.org/2000/svg" width="{f(W_)}" height="{f(H_)}" viewBox="0 0 {f(W_)} {f(H_)}">'
-       f'<defs>{"".join(defs)}</defs><g id="HM">{body}</g></svg>')
+       f'<defs>{"".join(defs)}</defs><g id="Root">{body}</g></svg>')
 link_slots(svg)
 open(W + "master.svg", "w").write(svg)
 rigs = {n: v for n, v in info.items() if v.get("animated")}

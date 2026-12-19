@@ -1,8 +1,17 @@
 {
   "name": "figma-to-rive",
-  "description": "Rebuild an animated Figma design in Rive with exact motion, editable vectors and working interactivity, using the Rive MCP",
-  "version": "1.0.0",
-  "author": { "name": "arj00n" },
+  "description": "Rebuild an animated Figma design in Rive with exact visuals and motion, data binding and working interactivity, checked in a browser runtime preview",
+  "version": "1.1.0",
+  "author": {
+    "name": "arj00n"
+  },
   "repository": "https://github.com/arj00n/figma-to-rive",
-  "keywords": ["rive", "figma", "animation", "motion", "state-machine"]
+  "keywords": [
+    "rive",
+    "figma",
+    "animation",
+    "motion",
+    "state-machine",
+    "data-binding"
+  ]
 }

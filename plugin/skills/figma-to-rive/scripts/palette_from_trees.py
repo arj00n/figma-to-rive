@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """Find the colours that change between variant frames (themes) of the same design.
 
-  palette_from_trees.py --work work/ --trees red=work/trees/red.json navy=work/trees/navy.json ... -o work/palette.json
+  palette_from_trees.py --work work/ --trees light=work/trees/light.json dark=work/trees/dark.json ... -o work/palette.json
 
 Each tree file is snippet A's output for ONE frame. Nodes are matched by their name path
 (duplicates numbered in order), so the frames must share a layer structure; nodes that only
-exist in some frames (e.g. motifs) are ignored here and handled as variant groups instead.
+exist in some frames (e.g. a different illustration per theme) are ignored here and handled as variant groups instead.
 Output: [{"fig": baseNodeId, "name", "paint": "fill"|"stroke", "index": i, "values": {label: "#rrggbb"}}]
 Gradients that differ are reported, not keyed (key their stops by hand if they matter).
 """

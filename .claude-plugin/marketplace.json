@@ -10,7 +10,7 @@
     {
       "name": "figma-to-rive",
       "source": "./plugin",
-      "description": "Rebuild an animated Figma design (Figma Motion keyframes, themed variants) in Rive via the Rive MCP, with scripted extraction, keyframing, state machines and file-size checks"
+      "description": "Rebuild an animated Figma design (Figma Motion keyframes, themed variants) in Rive via the Rive MCP: setup checks, scripted extraction and keyframing, data binding for connected elements, state machines, a browser runtime preview and file-size checks"
     }
   ]
 }

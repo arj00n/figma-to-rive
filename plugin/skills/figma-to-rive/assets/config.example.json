@@ -1,0 +1,31 @@
+{
+  "_comment": "Xmas 'Switch sweater' HM (HM ~ Visual 10335:6677). Labels must match parse_motion.py labels and palette tree labels.",
+  "base": "red",
+  "frames": {
+    "red": "10335:6678",
+    "navy": "10335:6855",
+    "green": "10335:7044",
+    "pink": "10335:7229"
+  },
+  "variant_slots": [
+    {
+      "_comment": "Different art per variant. Default variant's nodes mark the position in the base tree; others are pulled from their own frames. Non-default groups start at opacity 0.",
+      "group": "Motif",
+      "default": "Red",
+      "variants": {
+        "Red":   {"frame": "red",   "nodes": ["10335:6685", "10335:6690"]},
+        "Navy":  {"frame": "navy",  "nodes": ["10335:6862", "10335:6873"]},
+        "Green": {"frame": "green", "nodes": ["10335:7051", "10335:7060"]},
+        "Pink":  {"frame": "pink",  "nodes": ["10335:7236", "10335:7262"]}
+      }
+    }
+  ],
+  "wrappers": [
+    {
+      "_comment": "Extra group (pivot = centre of pivot_of) for an interaction transform that must not fight the loop's keys on the same layers. 'around' must be consecutive siblings.",
+      "name": "CTA_press",
+      "around": ["10335:6746", "10335:6759"],
+      "pivot_of": "10335:6746"
+    }
+  ]
+}

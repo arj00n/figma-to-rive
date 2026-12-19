@@ -1,0 +1,16 @@
+{
+  "name": "figma-to-rive",
+  "owner": {
+    "name": "arj00n"
+  },
+  "metadata": {
+    "description": "Rebuild animated Figma designs in Rive with exact motion and working interactivity"
+  },
+  "plugins": [
+    {
+      "name": "figma-to-rive",
+      "source": "./plugin",
+      "description": "Rebuild an animated Figma design (Figma Motion keyframes, themed variants) in Rive via the Rive MCP, with scripted extraction, keyframing, state machines and file-size checks"
+    }
+  ]
+}
